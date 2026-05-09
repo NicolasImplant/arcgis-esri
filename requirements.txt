@@ -1,0 +1,4 @@
+python-dotenv>=1.0.0
+psycopg2-binary>=2.9.0
+azure-storage-blob>=12.0.0
+# arcpy is installed via ArcGIS Pro and is not available on PyPI

@@ -1,0 +1,47 @@
+# Environment & secrets
+.env
+*.env
+Credentials*.json
+secrets*.json
+
+# ArcGIS
+*.sde
+*.acs
+*.gdb/
+*.aprx
+*.tbx
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.egg
+*.egg-info/
+dist/
+build/
+.eggs/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Virtual environments
+venv/
+.venv/
+env/
+.env/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Runtime artifacts
+Input/
+*.tmp
+*.log
+local_test.db
+
+# Claude Code
+.claude/
