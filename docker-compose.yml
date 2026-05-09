@@ -1,0 +1,65 @@
+version: "3.9"
+
+# ---------------------------------------------------------------
+# update-image-services — local development stack
+#
+# Services:
+#   app      : the updater itself (mock GIS + local storage)
+#   postgres : production-equivalent PostgreSQL
+#   pgadmin  : optional DB explorer (comment out to save memory)
+# ---------------------------------------------------------------
+
+services:
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    env_file:
+      - .env
+    environment:
+      # Override to run fully offline in Docker
+      GIS_PROVIDER: mock
+      DB_PROVIDER: postgresql
+      STORAGE_PROVIDER: local
+      DB_HOST: postgres
+      INPUT_PATH: /app/data/input/
+    volumes:
+      - ./src:/app/src        # live code reload
+      - ./data:/app/data      # local mock storage
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: "no"
+
+  postgres:
+    image: postgres:15-alpine
+    environment:
+      POSTGRES_DB: ${DB_NAME:-sigra_dev}
+      POSTGRES_USER: ${DB_USER:-dev}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-devpassword}
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./scripts/init_db.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-dev}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  pgadmin:
+    image: dpage/pgadmin4:latest
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@local.dev
+      PGADMIN_DEFAULT_PASSWORD: admin
+    ports:
+      - "5050:80"
+    depends_on:
+      - postgres
+    profiles:
+      - tools      # start only with: docker compose --profile tools up
+
+volumes:
+  postgres_data:
